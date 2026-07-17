@@ -58,6 +58,12 @@ document.getElementById("form-t2").addEventListener("submit", async (e) => {
   }
 });
 
+function escapeHtml(value) {
+  const div = document.createElement("div");
+  div.textContent = String(value);
+  return div.innerHTML;
+}
+
 // --- T3: Learning Path Recommendation ---
 async function loadT3Interns() {
   const response = await fetch("/t3/interns");
@@ -90,7 +96,7 @@ document.getElementById("form-t3").addEventListener("submit", async (e) => {
     if (!response.ok) throw new Error(data.detail || "Request failed");
 
     const rows = data.recommendations
-      .map((r) => `<tr><td>${r.title}</td><td>${r.topic}</td><td>${r.difficulty}</td><td>${r.predicted_score.toFixed(2)}</td></tr>`)
+      .map((r) => `<tr><td>${escapeHtml(r.title)}</td><td>${escapeHtml(r.topic)}</td><td>${escapeHtml(r.difficulty)}</td><td>${r.predicted_score.toFixed(2)}</td></tr>`)
       .join("");
     document.getElementById("result-t3").innerHTML =
       `<table><tr><th>Title</th><th>Topic</th><th>Difficulty</th><th>Score</th></tr>${rows}</table>`;
@@ -121,7 +127,7 @@ document.getElementById("form-t4").addEventListener("submit", async (e) => {
     if (!response.ok) throw new Error(data.detail || "Request failed");
 
     const rows = data.questions
-      .map((q) => `<tr><td>${q.question}</td><td>${q.category}</td><td>${q.difficulty}</td></tr>`)
+      .map((q) => `<tr><td>${escapeHtml(q.question)}</td><td>${escapeHtml(q.category)}</td><td>${escapeHtml(q.difficulty)}</td></tr>`)
       .join("");
     document.getElementById("result-t4").innerHTML =
       `<table><tr><th>Question</th><th>Category</th><th>Difficulty</th></tr>${rows}</table>`;
@@ -137,7 +143,7 @@ async function loadT5Skills() {
   const container = document.getElementById("t5-skills-checklist");
   data.skills.forEach((skill) => {
     const label = document.createElement("label");
-    label.innerHTML = `<input type="checkbox" name="skills" value="${skill}"> ${skill}`;
+    label.innerHTML = `<input type="checkbox" name="skills" value="${escapeHtml(skill)}"> ${escapeHtml(skill)}`;
     container.appendChild(label);
   });
 }

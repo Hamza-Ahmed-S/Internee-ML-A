@@ -4,6 +4,7 @@ from fastapi.staticfiles import StaticFiles
 
 from state import app_state
 from t1_router import router as t1_router
+from t2_router import router as t2_router
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 
@@ -16,6 +17,7 @@ def startup():
 
 
 app.include_router(t1_router)
+app.include_router(t2_router)
 
 if FRONTEND_DIR.exists():
     app.mount("/", StaticFiles(directory=str(FRONTEND_DIR), html=True), name="frontend")

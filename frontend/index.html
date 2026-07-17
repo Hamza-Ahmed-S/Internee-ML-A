@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Internship Tasks Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="layout">
+    <nav class="sidebar">
+      <h1>Internship Tasks</h1>
+      <button class="nav-btn active" data-panel="t1">1. Performance Prediction</button>
+      <button class="nav-btn" data-panel="t2">2. Feedback Sentiment</button>
+      <button class="nav-btn" data-panel="t3">3. Learning Path Recs</button>
+      <button class="nav-btn" data-panel="t4">4. Interview Questions</button>
+      <button class="nav-btn" data-panel="t5">5. Skill Gap Analysis</button>
+      <button class="nav-btn" data-panel="t6">6. Support Chatbot</button>
+    </nav>
+
+    <main class="content">
+      <section id="panel-t1" class="panel active">
+        <h2>Task 1: Intern Performance Prediction</h2>
+        <form id="form-t1">
+          <label>Completion rate (0-100) <input type="number" name="completion_rate" value="75" required></label>
+          <label>Feedback rating (1-5) <input type="number" step="0.1" name="feedback_rating" value="3.5" required></label>
+          <label>Attendance rate (0-100) <input type="number" name="attendance_rate" value="90" required></label>
+          <label>Tasks completed <input type="number" name="tasks_completed" value="15" required></label>
+          <label>Avg task complexity (1-5) <input type="number" step="0.1" name="avg_task_complexity" value="3" required></label>
+          <label>Tenure weeks <input type="number" name="tenure_weeks" value="10" required></label>
+          <label>Mentor rating (1-5) <input type="number" step="0.1" name="mentor_rating" value="3.5" required></label>
+          <button type="submit">Predict</button>
+        </form>
+        <div id="result-t1" class="result"></div>
+      </section>
+
+      <section id="panel-t2" class="panel">
+        <h2>Task 2: Sentiment Analysis of Feedback</h2>
+        <form id="form-t2">
+          <label>Feedback text
+            <textarea name="text" rows="4" required>My mentor was excellent and really helped me grow.</textarea>
+          </label>
+          <button type="submit">Analyze</button>
+        </form>
+        <div id="result-t2" class="result"></div>
+      </section>
+
+      <section id="panel-t3" class="panel">
+        <h2>Task 3: Learning Path Recommendation</h2>
+        <form id="form-t3">
+          <label>Intern
+            <select name="intern_id" id="t3-intern-select" required></select>
+          </label>
+          <label>Number of recommendations
+            <input type="number" name="n" value="5" min="1" max="20" required>
+          </label>
+          <button type="submit">Get Recommendations</button>
+        </form>
+        <div id="result-t3" class="result"></div>
+      </section>
+
+      <section id="panel-t4" class="panel">
+        <h2>Task 4: Interview Question Generator</h2>
+        <p class="note">This calls a live external API (OpenRouter) and may take a few seconds.</p>
+        <form id="form-t4">
+          <label>Role <input type="text" name="role" value="Data Analyst Intern" required></label>
+          <label>Tech skills (comma-separated) <input type="text" name="tech_skills" value="Python, SQL" required></label>
+          <label>Experience level
+            <select name="experience_level" required>
+              <option value="beginner">beginner</option>
+              <option value="intermediate">intermediate</option>
+              <option value="advanced">advanced</option>
+            </select>
+          </label>
+          <label>Focus topics (comma-separated) <input type="text" name="focus_topics" value="data cleaning, visualization" required></label>
+          <button type="submit">Generate Questions</button>
+        </form>
+        <div id="result-t4" class="result"></div>
+      </section>
+
+      <section id="panel-t5" class="panel">
+        <h2>Task 5: Skill Gap Analysis</h2>
+        <form id="form-t5">
+          <div id="t5-skills-checklist" class="checklist"></div>
+          <button type="submit">Analyze</button>
+        </form>
+        <div id="result-t5" class="result"></div>
+      </section>
+
+      <section id="panel-t6" class="panel">
+        <h2>Task 6: Internship Support Chatbot</h2>
+        <div id="t6-log" class="chat-log"></div>
+        <form id="form-t6">
+          <input type="text" name="query" placeholder="Ask a question..." required>
+          <button type="submit">Send</button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

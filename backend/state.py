@@ -3,8 +3,11 @@ Builds and holds all 6 tasks' trained models/data in memory for the life of
 the FastAPI process. Each task's own package (from its sibling T1..T6
 folder) is added to sys.path here, once, before any task module is imported.
 """
+import logging
 import sys
 from pathlib import Path
+
+logger = logging.getLogger(__name__)
 
 DASHBOARD_ROOT = Path(__file__).resolve().parent.parent
 REPO_ROOT = DASHBOARD_ROOT.parent
@@ -61,14 +64,33 @@ class AppState:
         self.t6_model = None
         self.t6_kb_vectors = None
 
+        self._built = False
+
     def build(self):
-        """Generate synthetic data and train every task's model(s) once."""
-        self._build_t1()
-        self._build_t2()
-        self._build_t3()
-        self._build_t4()
-        self._build_t5()
-        self._build_t6()
+        """Generate synthetic data and train every task's model(s) once.
+
+        Each task's builder runs independently: if one task fails (e.g. a
+        transient model download issue), the others still get built rather
+        than the whole startup aborting.
+        """
+        if self._built:
+            return
+
+        builders = [
+            ("T1", self._build_t1),
+            ("T2", self._build_t2),
+            ("T3", self._build_t3),
+            ("T4", self._build_t4),
+            ("T5", self._build_t5),
+            ("T6", self._build_t6),
+        ]
+        for task_name, builder in builders:
+            try:
+                builder()
+            except Exception:
+                logger.exception(f"Failed to build state for {task_name}")
+
+        self._built = True
 
     def _build_t1(self):
         df = t1_generate_dataset(n=300, seed=42)

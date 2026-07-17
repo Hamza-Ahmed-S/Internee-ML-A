@@ -143,7 +143,12 @@ async function loadT5Skills() {
   const container = document.getElementById("t5-skills-checklist");
   data.skills.forEach((skill) => {
     const label = document.createElement("label");
-    label.innerHTML = `<input type="checkbox" name="skills" value="${escapeHtml(skill)}"> ${escapeHtml(skill)}`;
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.name = "skills";
+    checkbox.value = skill;
+    label.appendChild(checkbox);
+    label.appendChild(document.createTextNode(` ${skill}`));
     container.appendChild(label);
   });
 }

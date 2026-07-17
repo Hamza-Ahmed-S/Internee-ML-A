@@ -57,3 +57,144 @@ document.getElementById("form-t2").addEventListener("submit", async (e) => {
     renderError("result-t2", err.message);
   }
 });
+
+// --- T3: Learning Path Recommendation ---
+async function loadT3Interns() {
+  const response = await fetch("/t3/interns");
+  const data = await response.json();
+  const select = document.getElementById("t3-intern-select");
+  data.intern_ids.forEach((id) => {
+    const option = document.createElement("option");
+    option.value = id;
+    option.textContent = `Intern ${id}`;
+    select.appendChild(option);
+  });
+}
+loadT3Interns();
+
+document.getElementById("form-t3").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const formData = new FormData(e.target);
+  const body = {
+    intern_id: parseInt(formData.get("intern_id"), 10),
+    n: parseInt(formData.get("n"), 10),
+  };
+
+  try {
+    const response = await fetch("/t3/recommend", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.detail || "Request failed");
+
+    const rows = data.recommendations
+      .map((r) => `<tr><td>${r.title}</td><td>${r.topic}</td><td>${r.difficulty}</td><td>${r.predicted_score.toFixed(2)}</td></tr>`)
+      .join("");
+    document.getElementById("result-t3").innerHTML =
+      `<table><tr><th>Title</th><th>Topic</th><th>Difficulty</th><th>Score</th></tr>${rows}</table>`;
+  } catch (err) {
+    renderError("result-t3", err.message);
+  }
+});
+
+// --- T4: Interview Question Generator ---
+document.getElementById("form-t4").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const formData = new FormData(e.target);
+  const body = {
+    role: formData.get("role"),
+    tech_skills: formData.get("tech_skills").split(",").map((s) => s.trim()).filter(Boolean),
+    experience_level: formData.get("experience_level"),
+    focus_topics: formData.get("focus_topics").split(",").map((s) => s.trim()).filter(Boolean),
+  };
+
+  document.getElementById("result-t4").textContent = "Generating (calling OpenRouter)...";
+  try {
+    const response = await fetch("/t4/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.detail || "Request failed");
+
+    const rows = data.questions
+      .map((q) => `<tr><td>${q.question}</td><td>${q.category}</td><td>${q.difficulty}</td></tr>`)
+      .join("");
+    document.getElementById("result-t4").innerHTML =
+      `<table><tr><th>Question</th><th>Category</th><th>Difficulty</th></tr>${rows}</table>`;
+  } catch (err) {
+    renderError("result-t4", err.message);
+  }
+});
+
+// --- T5: Skill Gap Analysis ---
+async function loadT5Skills() {
+  const response = await fetch("/t5/skills");
+  const data = await response.json();
+  const container = document.getElementById("t5-skills-checklist");
+  data.skills.forEach((skill) => {
+    const label = document.createElement("label");
+    label.innerHTML = `<input type="checkbox" name="skills" value="${skill}"> ${skill}`;
+    container.appendChild(label);
+  });
+}
+loadT5Skills();
+
+document.getElementById("form-t5").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const checked = [...document.querySelectorAll('#t5-skills-checklist input:checked')].map((cb) => cb.value);
+  const body = { skills: checked };
+
+  try {
+    const response = await fetch("/t5/analyze", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.detail || "Request failed");
+    renderJson("result-t5", data);
+  } catch (err) {
+    renderError("result-t5", err.message);
+  }
+});
+
+// --- T6: Support Chatbot ---
+document.getElementById("form-t6").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const formData = new FormData(e.target);
+  const query = formData.get("query");
+  const log = document.getElementById("t6-log");
+
+  const youLine = document.createElement("div");
+  youLine.className = "you";
+  youLine.textContent = `You: ${query}`;
+  log.appendChild(youLine);
+
+  e.target.reset();
+
+  try {
+    const response = await fetch("/t6/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query }),
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.detail || "Request failed");
+
+    const botLine = document.createElement("div");
+    botLine.className = "bot";
+    botLine.textContent = `Bot: ${data.answer}`;
+    log.appendChild(botLine);
+  } catch (err) {
+    const errLine = document.createElement("div");
+    errLine.className = "bot";
+    errLine.textContent = `Bot error: ${err.message}`;
+    log.appendChild(errLine);
+  }
+
+  log.scrollTop = log.scrollHeight;
+});

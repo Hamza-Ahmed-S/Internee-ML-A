@@ -87,3 +87,34 @@ button[type="submit"]:hover { background: #3a3ae0; }
 table { border-collapse: collapse; width: 100%; }
 th, td { border: 1px solid #e0e0e0; padding: 0.4rem 0.6rem; text-align: left; font-size: 0.85rem; }
 th { background: #f0f0f5; }
+
+.result:empty { display: none; }
+.result-card {
+  display: inline-block;
+  min-width: 180px;
+  margin: 0 1rem 0.5rem 0;
+  text-align: center;
+}
+.result-card h3 { margin: 0 0 0.4rem 0; font-size: 0.9rem; color: #555; }
+.big-stat { font-size: 1.8rem; font-weight: 700; margin: 0.2rem 0; }
+
+.status-badge {
+  display: inline-block;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.status-excel, .sentiment-positive { background: #dcf5e3; color: #1a7a3d; }
+.status-on-track, .sentiment-neutral { background: #fff3cd; color: #8a6d00; }
+.status-struggling, .sentiment-negative { background: #fbdcdc; color: #b12a2a; }
+
+.tag {
+  display: inline-block;
+  background: #eef0ff;
+  color: #3a3ae0;
+  padding: 0.2rem 0.6rem;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  margin: 0.1rem;
+}

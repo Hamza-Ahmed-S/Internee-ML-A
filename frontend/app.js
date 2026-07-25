@@ -10,12 +10,19 @@ document.querySelectorAll(".nav-btn").forEach((btn) => {
   });
 });
 
-function renderJson(elementId, data) {
-  document.getElementById(elementId).textContent = JSON.stringify(data, null, 2);
-}
-
 function renderError(elementId, error) {
   document.getElementById(elementId).textContent = `Error: ${error}`;
+}
+
+function escapeHtml(value) {
+  const div = document.createElement("div");
+  div.textContent = String(value);
+  return div.innerHTML;
+}
+
+function categoryLabel(category) {
+  const labels = { excel: "Excelling", "on-track": "On Track", struggling: "Struggling" };
+  return labels[category] || category;
 }
 
 // --- T1: Performance Prediction ---
@@ -32,7 +39,21 @@ document.getElementById("form-t1").addEventListener("submit", async (e) => {
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.detail || "Request failed");
-    renderJson("result-t1", data);
+
+    const rf = data.random_forest;
+    const xgb = data.xgboost;
+    document.getElementById("result-t1").innerHTML = `
+      <div class="result-card">
+        <h3>Random Forest</h3>
+        <p class="big-stat">${rf.predicted_score.toFixed(1)} / 100</p>
+        <p class="status-badge status-${rf.category}">${categoryLabel(rf.category)}</p>
+      </div>
+      <div class="result-card">
+        <h3>XGBoost</h3>
+        <p class="big-stat">${xgb.predicted_score.toFixed(1)} / 100</p>
+        <p class="status-badge status-${xgb.category}">${categoryLabel(xgb.category)}</p>
+      </div>
+    `;
   } catch (err) {
     renderError("result-t1", err.message);
   }
@@ -52,17 +73,19 @@ document.getElementById("form-t2").addEventListener("submit", async (e) => {
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.detail || "Request failed");
-    renderJson("result-t2", data);
+
+    const topicsHtml = data.topics.length
+      ? data.topics.map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join(" ")
+      : "<em>No specific topic detected</em>";
+
+    document.getElementById("result-t2").innerHTML = `
+      <p><strong>Sentiment:</strong> <span class="status-badge sentiment-${escapeHtml(data.sentiment)}">${escapeHtml(data.sentiment)}</span></p>
+      <p><strong>Topics mentioned:</strong> ${topicsHtml}</p>
+    `;
   } catch (err) {
     renderError("result-t2", err.message);
   }
 });
-
-function escapeHtml(value) {
-  const div = document.createElement("div");
-  div.textContent = String(value);
-  return div.innerHTML;
-}
 
 // --- T3: Learning Path Recommendation ---
 async function loadT3Interns() {
@@ -167,7 +190,21 @@ document.getElementById("form-t5").addEventListener("submit", async (e) => {
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.detail || "Request failed");
-    renderJson("result-t5", data);
+
+    const gapsHtml = data.missing_skills.length
+      ? Object.entries(data.suggested_trainings)
+          .map(([skill, training]) => `<li><strong>${escapeHtml(skill)}</strong>: ${escapeHtml(training)}</li>`)
+          .join("")
+      : "";
+
+    document.getElementById("result-t5").innerHTML = `
+      <p><strong>Best-fit role:</strong> ${escapeHtml(data.matched_role)}</p>
+      ${
+        data.missing_skills.length
+          ? `<p><strong>Skill gaps found:</strong></p><ul>${gapsHtml}</ul>`
+          : "<p>No skill gaps found — all required skills are covered.</p>"
+      }
+    `;
   } catch (err) {
     renderError("result-t5", err.message);
   }

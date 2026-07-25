@@ -28,6 +28,18 @@ function categoryLabel(category) {
 const VALID_CATEGORIES = new Set(["excel", "on-track", "struggling"]);
 const VALID_SENTIMENTS = new Set(["positive", "neutral", "negative"]);
 
+const charts = {};
+
+function renderChart(panelId, config) {
+  const wrap = document.getElementById(`chart-wrap-${panelId}`);
+  const canvas = document.getElementById(`chart-${panelId}`);
+  wrap.hidden = false;
+  if (charts[panelId]) {
+    charts[panelId].destroy();
+  }
+  charts[panelId] = new Chart(canvas, config);
+}
+
 function buildScoreCard(title, predictedScore, category) {
   const card = document.createElement("div");
   card.className = "result-card";
@@ -76,12 +88,38 @@ document.getElementById("form-t1").addEventListener("submit", async (e) => {
       buildScoreCard("Random Forest", rf.predicted_score, rf.category),
       buildScoreCard("XGBoost", xgb.predicted_score, xgb.category),
     );
+
+    renderChart("t1", {
+      type: "bar",
+      data: {
+        labels: ["Random Forest", "XGBoost"],
+        datasets: [{
+          label: "Predicted score (out of 100)",
+          data: [rf.predicted_score, xgb.predicted_score],
+          backgroundColor: ["#5b5bf5", "#8a8af8"],
+          borderRadius: 6,
+        }],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: { y: { beginAtZero: true, max: 100 } },
+        plugins: { legend: { display: false } },
+      },
+    });
   } catch (err) {
     renderError("result-t1", err.message);
   }
 });
 
 // --- T2: Sentiment Analysis ---
+document.querySelectorAll(".example-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelector('#form-t2 textarea[name="text"]').value = btn.dataset.text;
+  });
+});
+
+
 document.getElementById("form-t2").addEventListener("submit", async (e) => {
   e.preventDefault();
   const formData = new FormData(e.target);
@@ -128,6 +166,27 @@ document.getElementById("form-t2").addEventListener("submit", async (e) => {
     }
 
     resultEl.append(sentimentLine, topicsLine);
+
+    const sentimentColors = { positive: "#2fa360", neutral: "#d4a017", negative: "#c23d3d" };
+    renderChart("t2", {
+      type: "doughnut",
+      data: {
+        labels: ["Positive", "Neutral", "Negative"],
+        datasets: [{
+          data: [
+            data.sentiment === "positive" ? 1 : 0,
+            data.sentiment === "neutral" ? 1 : 0,
+            data.sentiment === "negative" ? 1 : 0,
+          ],
+          backgroundColor: [sentimentColors.positive, sentimentColors.neutral, sentimentColors.negative],
+        }],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: "bottom" } },
+      },
+    });
   } catch (err) {
     renderError("result-t2", err.message);
   }
@@ -169,6 +228,25 @@ document.getElementById("form-t3").addEventListener("submit", async (e) => {
       .join("");
     document.getElementById("result-t3").innerHTML =
       `<table><tr><th>Title</th><th>Topic</th><th>Difficulty</th><th>Score</th></tr>${rows}</table>`;
+
+    renderChart("t3", {
+      type: "bar",
+      data: {
+        labels: data.recommendations.map((r) => r.title),
+        datasets: [{
+          label: "Predicted fit score",
+          data: data.recommendations.map((r) => r.predicted_score),
+          backgroundColor: "#5b5bf5",
+          borderRadius: 6,
+        }],
+      },
+      options: {
+        indexAxis: "y",
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+      },
+    });
   } catch (err) {
     renderError("result-t3", err.message);
   }
@@ -251,6 +329,24 @@ document.getElementById("form-t5").addEventListener("submit", async (e) => {
           : "<p>No skill gaps found — all required skills are covered.</p>"
       }
     `;
+
+    const haveCount = checked.length;
+    const missingCount = data.missing_skills.length;
+    renderChart("t5", {
+      type: "doughnut",
+      data: {
+        labels: ["Skills you have", "Missing for this role"],
+        datasets: [{
+          data: [haveCount, missingCount],
+          backgroundColor: ["#2fa360", "#c23d3d"],
+        }],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: "bottom" } },
+      },
+    });
   } catch (err) {
     renderError("result-t5", err.message);
   }

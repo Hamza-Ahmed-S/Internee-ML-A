@@ -158,6 +158,8 @@ button[type="submit"]:active { transform: translateY(0); }
 .example-btn.positive:hover { background: #dcf5e3; }
 .example-btn.negative { border-color: #b12a2a; color: #b12a2a; }
 .example-btn.negative:hover { background: #fbdcdc; }
+.example-btn.neutral { border-color: #8a6d00; color: #8a6d00; }
+.example-btn.neutral:hover { background: #fff3cd; }
 
 .checklist {
   display: grid;

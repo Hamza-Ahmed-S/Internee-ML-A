@@ -25,6 +25,35 @@ function categoryLabel(category) {
   return labels[category] || category;
 }
 
+const VALID_CATEGORIES = new Set(["excel", "on-track", "struggling"]);
+const VALID_SENTIMENTS = new Set(["positive", "neutral", "negative"]);
+
+function buildScoreCard(title, predictedScore, category) {
+  const card = document.createElement("div");
+  card.className = "result-card";
+
+  const heading = document.createElement("h3");
+  heading.textContent = title;
+
+  const scoreLine = document.createElement("p");
+  scoreLine.className = "big-stat";
+  scoreLine.textContent = `${predictedScore.toFixed(1)} / 100`;
+
+  const badge = document.createElement("p");
+  badge.className = "status-badge";
+  // Only apply the category-specific style class for known categories, so an
+  // unexpected backend value can't be used to construct an arbitrary class
+  // name; textContent (not innerHTML) is used throughout so nothing here is
+  // ever parsed as HTML regardless of what the backend sends.
+  if (VALID_CATEGORIES.has(category)) {
+    badge.classList.add(`status-${category}`);
+  }
+  badge.textContent = categoryLabel(category);
+
+  card.append(heading, scoreLine, badge);
+  return card;
+}
+
 // --- T1: Performance Prediction ---
 document.getElementById("form-t1").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -42,18 +71,11 @@ document.getElementById("form-t1").addEventListener("submit", async (e) => {
 
     const rf = data.random_forest;
     const xgb = data.xgboost;
-    document.getElementById("result-t1").innerHTML = `
-      <div class="result-card">
-        <h3>Random Forest</h3>
-        <p class="big-stat">${rf.predicted_score.toFixed(1)} / 100</p>
-        <p class="status-badge status-${rf.category}">${categoryLabel(rf.category)}</p>
-      </div>
-      <div class="result-card">
-        <h3>XGBoost</h3>
-        <p class="big-stat">${xgb.predicted_score.toFixed(1)} / 100</p>
-        <p class="status-badge status-${xgb.category}">${categoryLabel(xgb.category)}</p>
-      </div>
-    `;
+    const resultEl = document.getElementById("result-t1");
+    resultEl.replaceChildren(
+      buildScoreCard("Random Forest", rf.predicted_score, rf.category),
+      buildScoreCard("XGBoost", xgb.predicted_score, xgb.category),
+    );
   } catch (err) {
     renderError("result-t1", err.message);
   }
@@ -74,14 +96,38 @@ document.getElementById("form-t2").addEventListener("submit", async (e) => {
     const data = await response.json();
     if (!response.ok) throw new Error(data.detail || "Request failed");
 
-    const topicsHtml = data.topics.length
-      ? data.topics.map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join(" ")
-      : "<em>No specific topic detected</em>";
+    const resultEl = document.getElementById("result-t2");
+    resultEl.replaceChildren();
 
-    document.getElementById("result-t2").innerHTML = `
-      <p><strong>Sentiment:</strong> <span class="status-badge sentiment-${escapeHtml(data.sentiment)}">${escapeHtml(data.sentiment)}</span></p>
-      <p><strong>Topics mentioned:</strong> ${topicsHtml}</p>
-    `;
+    const sentimentLine = document.createElement("p");
+    const sentimentLabel = document.createElement("strong");
+    sentimentLabel.textContent = "Sentiment: ";
+    const sentimentBadge = document.createElement("span");
+    sentimentBadge.className = "status-badge";
+    if (VALID_SENTIMENTS.has(data.sentiment)) {
+      sentimentBadge.classList.add(`sentiment-${data.sentiment}`);
+    }
+    sentimentBadge.textContent = data.sentiment;
+    sentimentLine.append(sentimentLabel, sentimentBadge);
+
+    const topicsLine = document.createElement("p");
+    const topicsLabel = document.createElement("strong");
+    topicsLabel.textContent = "Topics mentioned: ";
+    topicsLine.appendChild(topicsLabel);
+    if (data.topics.length) {
+      data.topics.forEach((topic) => {
+        const tag = document.createElement("span");
+        tag.className = "tag";
+        tag.textContent = topic;
+        topicsLine.appendChild(tag);
+      });
+    } else {
+      const emptyNote = document.createElement("em");
+      emptyNote.textContent = "No specific topic detected";
+      topicsLine.appendChild(emptyNote);
+    }
+
+    resultEl.append(sentimentLine, topicsLine);
   } catch (err) {
     renderError("result-t2", err.message);
   }
